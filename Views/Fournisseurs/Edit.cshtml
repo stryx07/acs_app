@@ -1,0 +1,39 @@
+@model Fournisseur
+@{
+    ViewData["Title"] = "Modifier le fournisseur";
+}
+
+<section class="page-entete">
+    <div>
+        <h1>Modifier le fournisseur</h1>
+        <p class="page-sous-titre">@Model.Nom</p>
+    </div>
+</section>
+
+<section class="carte carte-formulaire">
+    <form method="post" asp-action="Edit" asp-route-id="@Model.Id" novalidate>
+        <input type="hidden" asp-for="Id" />
+        <div class="resume-validation" asp-validation-summary="ModelOnly"></div>
+        <div class="champ">
+            <label asp-for="Nom">Nom du fournisseur</label>
+            <input asp-for="Nom" autocomplete="organization" />
+            <span class="erreur-champ" asp-validation-for="Nom"></span>
+        </div>
+        <div class="grille-champs">
+            <div class="champ">
+                <label asp-for="Telephone">Téléphone</label>
+                <input asp-for="Telephone" type="tel" autocomplete="tel" />
+                <span class="erreur-champ" asp-validation-for="Telephone"></span>
+            </div>
+            <div class="champ">
+                <label asp-for="Email">E-mail</label>
+                <input asp-for="Email" type="email" autocomplete="email" />
+                <span class="erreur-champ" asp-validation-for="Email"></span>
+            </div>
+        </div>
+        <div class="formulaire-actions">
+            <button class="bouton bouton-primaire" type="submit">Enregistrer</button>
+            <a class="bouton bouton-secondaire" asp-action="Details" asp-route-id="@Model.Id">Annuler</a>
+        </div>
+    </form>
+</section>

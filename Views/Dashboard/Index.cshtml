@@ -1,0 +1,167 @@
+@model DashboardViewModel
+@{
+    ViewData["Title"] = "Tableau de bord";
+}
+
+<section class="page-entete">
+    <div>
+        <h1>Tableau de bord</h1>
+        <p class="page-sous-titre">L'état de votre stock en un coup d'œil.</p>
+    </div>
+    <div class="page-actions">
+        <a class="bouton bouton-secondaire" asp-controller="Produits" asp-action="Create">+ Nouveau produit</a>
+        <a class="bouton bouton-primaire" asp-controller="Mouvements" asp-action="Create">+ Nouveau mouvement</a>
+    </div>
+</section>
+
+<section class="grille-stats" aria-label="Statistiques du stock">
+    <article class="carte-stat accent-indigo">
+        <span class="carte-stat-libelle">Produits actifs</span>
+        <span class="carte-stat-valeur">@Model.NbProduitsActifs</span>
+        <span class="carte-stat-detail">dans le catalogue</span>
+    </article>
+    <article class="carte-stat accent-teal">
+        <span class="carte-stat-libelle">Valeur du stock</span>
+        <span class="carte-stat-valeur">@Model.ValeurStock.ToString("N2") <small>MAD</small></span>
+        <span class="carte-stat-detail">produits actifs uniquement</span>
+    </article>
+    <article class="carte-stat accent-rouge">
+        <span class="carte-stat-libelle">En rupture</span>
+        <span class="carte-stat-valeur">@Model.NbRupture</span>
+        <span class="carte-stat-detail">quantité à zéro</span>
+    </article>
+    <article class="carte-stat accent-ambre">
+        <span class="carte-stat-libelle">Stock faible</span>
+        <span class="carte-stat-valeur">@Model.NbStockFaible</span>
+        <span class="carte-stat-detail">5 unités ou moins</span>
+    </article>
+    <article class="carte-stat accent-violet">
+        <span class="carte-stat-libelle">Catégories</span>
+        <span class="carte-stat-valeur">@Model.NbCategories</span>
+        <span class="carte-stat-detail">familles de produits</span>
+    </article>
+    <article class="carte-stat accent-bleu">
+        <span class="carte-stat-libelle">Fournisseurs</span>
+        <span class="carte-stat-valeur">@Model.NbFournisseurs</span>
+        <span class="carte-stat-detail">partenaires enregistrés</span>
+    </article>
+</section>
+
+<div class="grille-deux-colonnes">
+    <section class="carte">
+        <div class="carte-entete">
+            <h2>Valeur du stock par catégorie</h2>
+            <a class="lien-discret" asp-controller="Categories" asp-action="Index">Tout voir</a>
+        </div>
+        @if (Model.ValeurParCategorie == null || !Model.ValeurParCategorie.Any())
+        {
+            <div class="etat-vide">
+                <p><strong>Aucune donnée pour le moment.</strong></p>
+                <p>Ajoutez des produits avec du stock pour voir la répartition par catégorie.</p>
+            </div>
+        }
+        else
+        {
+            <ul class="graphique-barres">
+                @foreach (var categorie in Model.ValeurParCategorie)
+                {
+                    <li class="barre-ligne">
+                        <div class="barre-infos">
+                            <span class="barre-nom">@categorie.Nom</span>
+                            <span class="barre-valeur">@categorie.Valeur.ToString("N2") MAD <span class="texte-discret">(@categorie.Pourcentage.ToString("N1") %)</span></span>
+                        </div>
+                        <div class="barre-piste" role="img" aria-label="@categorie.Nom : @categorie.Pourcentage.ToString("N1") % de la valeur du stock">
+                            <div class="barre-remplissage" style="width: @categorie.Pourcentage.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)%"></div>
+                        </div>
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+
+    <section class="carte">
+        <div class="carte-entete">
+            <h2>Alertes de stock</h2>
+            <a class="lien-discret" asp-controller="Produits" asp-action="Index">Gérer les produits</a>
+        </div>
+        @if (Model.Alertes == null || !Model.Alertes.Any())
+        {
+            <div class="etat-vide etat-vide-succes">
+                <p><strong>Tout va bien.</strong></p>
+                <p>Aucun produit en rupture ni en stock faible.</p>
+            </div>
+        }
+        else
+        {
+            <ul class="liste-alertes">
+                @foreach (var produit in Model.Alertes)
+                {
+                    <li>
+                        <div>
+                            <a class="lien-fort" asp-controller="Produits" asp-action="Details" asp-route-id="@produit.Id">@produit.Nom</a>
+                            <span class="texte-discret">@produit.CategorieNom</span>
+                        </div>
+                        @if (produit.Quantite == 0)
+                        {
+                            <span class="badge badge-rupture">Rupture</span>
+                        }
+                        else
+                        {
+                            <span class="badge badge-faible">Stock faible · @produit.Quantite</span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+    </section>
+</div>
+
+<section class="carte">
+    <div class="carte-entete">
+        <h2>Derniers mouvements</h2>
+        <a class="lien-discret" asp-controller="Mouvements" asp-action="Index">Historique complet</a>
+    </div>
+    @if (Model.DerniersMouvements == null || !Model.DerniersMouvements.Any())
+    {
+        <div class="etat-vide">
+            <p><strong>Aucun mouvement enregistré.</strong></p>
+            <p>Enregistrez une première entrée de stock pour commencer l'historique.</p>
+            <a class="bouton bouton-primaire bouton-petit" asp-controller="Mouvements" asp-action="Create">+ Nouveau mouvement</a>
+        </div>
+    }
+    else
+    {
+        <div class="tableau-conteneur">
+            <table class="tableau">
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Produit</th>
+                        <th scope="col">Type</th>
+                        <th scope="col" class="aligne-droite">Quantité</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var mouvement in Model.DerniersMouvements)
+                    {
+                        <tr>
+                            <td>@mouvement.Date.ToString("dd/MM/yyyy")</td>
+                            <td><a class="lien-fort" asp-controller="Produits" asp-action="Details" asp-route-id="@mouvement.ProduitId">@mouvement.ProduitNom</a></td>
+                            <td>
+                                @if (mouvement.Type == "Entree")
+                                {
+                                    <span class="badge badge-entree">Entrée</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-sortie">Sortie</span>
+                                }
+                            </td>
+                            <td class="aligne-droite nombre">@(mouvement.Type == "Entree" ? "+" : "−")@mouvement.Quantite</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>

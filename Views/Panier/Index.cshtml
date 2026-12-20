@@ -1,0 +1,98 @@
+@model List<LignePanier>
+@{
+    ViewData["Title"] = "Mon panier";
+    decimal total = Model.Sum(l => l.Total);
+}
+
+<section class="page-entete">
+    <div>
+        <h1>Mon panier</h1>
+        <p class="page-sous-titre">Vérifiez vos articles avant de valider l'achat.</p>
+    </div>
+    <div class="page-actions">
+        <a class="bouton bouton-secondaire" asp-controller="Catalogue" asp-action="Index">
+            Continuer mes achats
+        </a>
+    </div>
+</section>
+
+<section class="carte">
+    @if (!Model.Any())
+    {
+        <div class="etat-vide">
+            <p><strong>Votre panier est vide.</strong></p>
+            <p>Parcourez le catalogue et ajoutez des produits.</p>
+            <a class="bouton bouton-primaire bouton-petit"
+               asp-controller="Catalogue" asp-action="Index">Voir le catalogue</a>
+        </div>
+    }
+    else
+    {
+        <div class="tableau-conteneur">
+            <table class="tableau">
+                <thead>
+                    <tr>
+                        <th>Produit</th>
+                        <th class="aligne-droite">Prix unitaire</th>
+                        <th>Quantité</th>
+                        <th class="aligne-droite">Total</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var ligne in Model)
+                    {
+                        <tr>
+                            <td>
+                                <span class="ligne-produit">
+                                    <img class="produit-vignette" src="@ligne.ImageAffichee" alt="@ligne.Nom" />
+                                    <strong>@ligne.Nom</strong>
+                                </span>
+                            </td>
+                            <td class="aligne-droite nombre">@ligne.Prix.ToString("N2") MAD</td>
+                            <td>
+                                <form class="quantite-panier" method="post" asp-action="Modifier">
+                                    <input type="hidden" name="produitId" value="@ligne.ProduitId" />
+                                    <label class="sr-only" for="qte-@ligne.ProduitId">
+                                        Quantité de @ligne.Nom
+                                    </label>
+                                    <input id="qte-@ligne.ProduitId" name="quantite" type="number"
+                                           value="@ligne.Quantite" min="0" />
+                                    <button class="bouton bouton-secondaire bouton-petit" type="submit">
+                                        Mettre à jour
+                                    </button>
+                                </form>
+                            </td>
+                            <td class="aligne-droite nombre"><strong>@ligne.Total.ToString("N2") MAD</strong></td>
+                            <td>
+                                <form method="post" asp-action="Retirer">
+                                    <input type="hidden" name="produitId" value="@ligne.ProduitId" />
+                                    <button class="bouton bouton-danger-discret bouton-petit" type="submit">
+                                        Retirer
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr class="tableau-pied">
+                        <td colspan="3"><strong>Total à payer</strong></td>
+                        <td class="aligne-droite nombre"><strong>@total.ToString("N2") MAD</strong></td>
+                        <td></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <form class="formulaire-actions" method="post" asp-action="Valider">
+            <button class="bouton bouton-achat bouton-achat-grand" type="submit">
+                Valider l'achat (@total.ToString("N2") MAD)
+            </button>
+        </form>
+        <p class="texte-discret">
+            Le stock est vérifié au moment de la validation : si un article
+            n'est plus disponible, l'achat entier est annulé et le panier conservé.
+        </p>
+    }
+</section>

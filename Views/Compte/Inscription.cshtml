@@ -1,0 +1,47 @@
+@model InscriptionViewModel
+@{
+    ViewData["Title"] = "Inscription";
+}
+
+<section class="carte carte-auth">
+    <h1>Créer un compte</h1>
+    <p class="page-sous-titre">Un compte client pour voir le catalogue et acheter.</p>
+
+    <form method="post" asp-action="Inscription">
+        <div asp-validation-summary="ModelOnly" class="resume-validation"></div>
+
+        <div class="champ">
+            <label asp-for="Nom"></label>
+            <input asp-for="Nom" autocomplete="name" placeholder="Votre nom" />
+            <span asp-validation-for="Nom" class="erreur-champ"></span>
+        </div>
+
+        <div class="champ">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" autocomplete="email" placeholder="vous@exemple.ma" />
+            <span asp-validation-for="Email" class="erreur-champ"></span>
+        </div>
+
+        <div class="champ">
+            <label asp-for="MotDePasse"></label>
+            <input asp-for="MotDePasse" autocomplete="new-password" />
+            <span asp-validation-for="MotDePasse" class="erreur-champ"></span>
+            <p class="aide-champ">Au moins 8 caractères.</p>
+        </div>
+
+        <div class="champ">
+            <label asp-for="Confirmation"></label>
+            <input asp-for="Confirmation" autocomplete="new-password" />
+            <span asp-validation-for="Confirmation" class="erreur-champ"></span>
+        </div>
+
+        <div class="formulaire-actions">
+            <button class="bouton bouton-primaire" type="submit">Créer mon compte</button>
+        </div>
+    </form>
+
+    <p class="texte-discret">
+        Déjà un compte ?
+        <a class="lien-fort" asp-action="Connexion">Se connecter</a>.
+    </p>
+</section>

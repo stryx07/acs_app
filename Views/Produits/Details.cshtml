@@ -1,0 +1,81 @@
+@model Produit
+@{
+    ViewData["Title"] = "Détails du produit";
+}
+
+<section class="page-entete">
+    <div>
+        <h1>@Model.Nom</h1>
+        <p class="page-sous-titre">@Model.CategorieNom · fourni par @Model.FournisseurNom</p>
+    </div>
+    <div class="page-actions">
+        <a class="bouton bouton-secondaire" asp-controller="Mouvements" asp-action="Index" asp-route-produitId="@Model.Id">Voir les mouvements</a>
+        <a class="bouton bouton-primaire" asp-action="Edit" asp-route-id="@Model.Id">Modifier</a>
+    </div>
+</section>
+
+<section class="carte carte-formulaire">
+    <div class="produit-photo produit-photo-admin">
+        <img src="@Model.ImageAffichee" alt="@Model.Nom" />
+    </div>
+
+    <dl class="details-grille">
+        <div class="detail">
+            <dt>Statut</dt>
+            <dd>
+                @if (!Model.Actif)
+                {
+                    <span class="badge badge-archive">Archivé</span>
+                }
+                else if (Model.Quantite == 0)
+                {
+                    <span class="badge badge-rupture">Rupture</span>
+                }
+                else if (Model.Quantite <= 5)
+                {
+                    <span class="badge badge-faible">Stock faible</span>
+                }
+                else
+                {
+                    <span class="badge badge-en-stock">En stock</span>
+                }
+            </dd>
+        </div>
+        <div class="detail">
+            <dt>Prix unitaire</dt>
+            <dd class="nombre">@Model.Prix.ToString("N2") MAD</dd>
+        </div>
+        <div class="detail">
+            <dt>Quantité en stock</dt>
+            <dd class="nombre">@Model.Quantite</dd>
+        </div>
+        <div class="detail">
+            <dt>Valeur du stock</dt>
+            <dd class="nombre">@((Model.Prix * Model.Quantite).ToString("N2")) MAD</dd>
+        </div>
+        <div class="detail">
+            <dt>Catégorie</dt>
+            <dd>@Model.CategorieNom</dd>
+        </div>
+        <div class="detail">
+            <dt>Fournisseur</dt>
+            <dd>@Model.FournisseurNom</dd>
+        </div>
+    </dl>
+
+    <div class="formulaire-actions">
+        <a class="bouton bouton-secondaire" asp-action="Index">← Retour à la liste</a>
+        @if (Model.Actif)
+        {
+            <form method="post" asp-action="Archiver" asp-route-id="@Model.Id" onsubmit="return confirm('Archiver ce produit ? Il ne pourra plus recevoir de mouvements.');">
+                <button class="bouton bouton-danger-discret" type="submit">Archiver</button>
+            </form>
+        }
+        else
+        {
+            <form method="post" asp-action="Restaurer" asp-route-id="@Model.Id" onsubmit="return confirm('Restaurer ce produit dans le catalogue actif ?');">
+                <button class="bouton bouton-primaire" type="submit">Restaurer</button>
+            </form>
+        }
+    </div>
+</section>

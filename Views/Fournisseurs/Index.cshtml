@@ -1,0 +1,58 @@
+@model IEnumerable<Fournisseur>
+@{
+    ViewData["Title"] = "Fournisseurs";
+}
+
+<section class="page-entete">
+    <div>
+        <h1>Fournisseurs</h1>
+        <p class="page-sous-titre">Vos partenaires d'approvisionnement et leurs coordonnées.</p>
+    </div>
+    <div class="page-actions">
+        <a class="bouton bouton-primaire" asp-action="Create">+ Nouveau fournisseur</a>
+    </div>
+</section>
+
+<section class="carte">
+    @if (!Model.Any())
+    {
+        <div class="etat-vide">
+            <p><strong>Aucun fournisseur pour le moment.</strong></p>
+            <p>Ajoutez un premier fournisseur avant de créer des produits.</p>
+            <a class="bouton bouton-primaire bouton-petit" asp-action="Create">+ Nouveau fournisseur</a>
+        </div>
+    }
+    else
+    {
+        <div class="tableau-conteneur">
+            <table class="tableau">
+                <thead>
+                    <tr>
+                        <th scope="col">Nom</th>
+                        <th scope="col">Téléphone</th>
+                        <th scope="col">E-mail</th>
+                        <th scope="col" class="aligne-droite">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fournisseur in Model)
+                    {
+                        <tr>
+                            <td><a class="lien-fort" asp-action="Details" asp-route-id="@fournisseur.Id">@fournisseur.Nom</a></td>
+                            <td>@fournisseur.Telephone</td>
+                            <td>@fournisseur.Email</td>
+                            <td>
+                                <div class="actions-ligne">
+                                    <a class="bouton bouton-secondaire bouton-petit" asp-action="Details" asp-route-id="@fournisseur.Id">Détails</a>
+                                    <a class="bouton bouton-secondaire bouton-petit" asp-action="Edit" asp-route-id="@fournisseur.Id">Modifier</a>
+                                    <a class="bouton bouton-danger-discret bouton-petit" asp-action="Delete" asp-route-id="@fournisseur.Id">Supprimer</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="tableau-pied">@Model.Count() fournisseur(s).</p>
+    }
+</section>

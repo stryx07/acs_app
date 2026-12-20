@@ -1,0 +1,85 @@
+@model IEnumerable<MouvementStock>
+@{
+    ViewData["Title"] = "Mouvements de stock";
+    var type = ViewBag.Type as string ?? string.Empty;
+}
+
+<section class="page-entete">
+    <div>
+        <h1>Mouvements de stock</h1>
+        <p class="page-sous-titre">L'historique des entrées et des sorties.</p>
+    </div>
+    <div class="page-actions">
+        <a class="bouton bouton-primaire" asp-action="Create">+ Nouveau mouvement</a>
+    </div>
+</section>
+
+<section class="carte carte-filtres">
+    <form class="filtres" method="get" asp-action="Index">
+        <div class="champ champ-recherche">
+            <label for="produitId">Produit</label>
+            <select id="produitId" name="produitId" asp-items="@ViewBag.Produits">
+                <option value="">Tous les produits</option>
+            </select>
+        </div>
+        <div class="champ">
+            <label for="type">Type</label>
+            <select id="type" name="type">
+                <option value="" selected="@(string.IsNullOrEmpty(type))">Entrées et sorties</option>
+                <option value="Entree" selected="@(type == "Entree")">Entrée</option>
+                <option value="Sortie" selected="@(type == "Sortie")">Sortie</option>
+            </select>
+        </div>
+        <div class="filtres-actions">
+            <button class="bouton bouton-primaire" type="submit">Filtrer</button>
+            <a class="bouton bouton-secondaire" asp-action="Index">Réinitialiser</a>
+        </div>
+    </form>
+</section>
+
+<section class="carte">
+    @if (!Model.Any())
+    {
+        <div class="etat-vide">
+            <p><strong>Aucun mouvement trouvé.</strong></p>
+            <p>Essayez d'autres filtres, ou enregistrez un premier mouvement de stock.</p>
+            <a class="bouton bouton-primaire bouton-petit" asp-action="Create">+ Nouveau mouvement</a>
+        </div>
+    }
+    else
+    {
+        <div class="tableau-conteneur">
+            <table class="tableau">
+                <thead>
+                    <tr>
+                        <th scope="col">Date</th>
+                        <th scope="col">Produit</th>
+                        <th scope="col">Type</th>
+                        <th scope="col" class="aligne-droite">Quantité</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var mouvement in Model)
+                    {
+                        <tr>
+                            <td>@mouvement.Date.ToString("dd/MM/yyyy")</td>
+                            <td><a class="lien-fort" asp-controller="Produits" asp-action="Details" asp-route-id="@mouvement.ProduitId">@mouvement.ProduitNom</a></td>
+                            <td>
+                                @if (mouvement.Type == "Entree")
+                                {
+                                    <span class="badge badge-entree">Entrée</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-sortie">Sortie</span>
+                                }
+                            </td>
+                            <td class="aligne-droite nombre">@(mouvement.Type == "Entree" ? "+" : "−")@mouvement.Quantite</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="tableau-pied">@Model.Count() mouvement(s) affiché(s).</p>
+    }
+</section>

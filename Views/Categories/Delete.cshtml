@@ -1,0 +1,23 @@
+@model Categorie
+@{
+    ViewData["Title"] = "Supprimer la catégorie";
+}
+
+<section class="page-entete">
+    <div>
+        <h1>Supprimer la catégorie</h1>
+        <p class="page-sous-titre">Cette action est définitive.</p>
+    </div>
+</section>
+
+<section class="carte carte-formulaire carte-danger">
+    <p>Confirmez-vous la suppression de la catégorie <strong>@Model.Nom</strong> ?</p>
+    <p class="texte-discret">Si des produits utilisent encore cette catégorie, la suppression sera refusée : réassignez-les d'abord à une autre catégorie.</p>
+    <form method="post" asp-action="Delete" asp-route-id="@Model.Id">
+        <input type="hidden" asp-for="Id" />
+        <div class="formulaire-actions">
+            <button class="bouton bouton-danger" type="submit">Oui, supprimer</button>
+            <a class="bouton bouton-secondaire" asp-action="Index">Annuler</a>
+        </div>
+    </form>
+</section>

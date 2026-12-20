@@ -1,0 +1,38 @@
+# .NET builds and test output
+[Bb]in/
+[Oo]bj/
+artifacts/
+publish/
+TestResults/
+*.log
+*.nupkg
+
+# Local editor and user settings
+.vs/
+.idea/
+.vscode/
+*.user
+*.suo
+*.pubxml
+*.pubxml.user
+.DS_Store
+
+# Local configuration, credentials and keys
+.env
+.env.*
+!.env.example
+.aws/
+appsettings.Development.json
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+*.pfx
+*.pem
+*.key
+
+# SQL Server data and backups
+*.mdf
+*.ndf
+*.ldf
+*.bak
+*.bacpac

@@ -1,0 +1,171 @@
+@using System.Text.Json
+@using Microsoft.AspNetCore.Http
+@{
+    var controleurActif = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    string ClasseNav(string controleur) => string.Equals(controleurActif, controleur, StringComparison.OrdinalIgnoreCase) ? "lien-nav actif" : "lien-nav";
+    bool connecte = User.Identity?.IsAuthenticated == true;
+    bool estAdmin = User.IsInRole("Admin");
+    string nomUtilisateur = User.Identity?.Name ?? string.Empty;
+    string roleUtilisateur = estAdmin ? "Admin" : "User";
+    int articlesPanier = 0;
+    string? panierJson = Context.Session.GetString("Panier");
+    if (!string.IsNullOrWhiteSpace(panierJson))
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(panierJson);
+            foreach (var ligne in document.RootElement.EnumerateArray())
+            {
+                if (ligne.TryGetProperty("Quantite", out var quantite))
+                {
+                    articlesPanier += quantite.GetInt32();
+                }
+            }
+        }
+        catch (JsonException)
+        {
+            articlesPanier = 0;
+        }
+    }
+}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — Stocko</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="marche-entete">
+        <a class="logo" asp-controller="Accueil" asp-action="Index" aria-label="Stocko — retour à l'accueil">
+            <span class="logo-icone" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
+            </span>
+            <span class="logo-texte">Stocko<small>La boutique du stock</small></span>
+        </a>
+
+        <form class="marche-recherche" method="get"
+              asp-controller="Catalogue" asp-action="Index" role="search">
+            <label class="sr-only" for="recherche-entete">Rechercher un produit</label>
+            <input id="recherche-entete" name="recherche" type="search"
+                   placeholder="Rechercher un produit, une catégorie…" />
+            <button type="submit" aria-label="Rechercher">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            </button>
+        </form>
+
+        <div class="marche-compte">
+            @if (connecte)
+            {
+                <div class="marche-identite">
+                    <span class="marche-bonjour">Bonjour, @nomUtilisateur</span>
+                    <span class="badge @(estAdmin ? "badge-admin" : "badge-user")">@roleUtilisateur</span>
+                </div>
+                <form method="post" asp-controller="Compte" asp-action="Deconnexion">
+                    <button class="marche-lien-compte" type="submit">Déconnexion</button>
+                </form>
+            }
+            else
+            {
+                <a class="marche-lien-compte" asp-controller="Compte" asp-action="Connexion">
+                    <span class="marche-bonjour">Bonjour, identifiez-vous</span>
+                    <strong>Compte</strong>
+                </a>
+                <a class="marche-lien-compte" asp-controller="Compte" asp-action="Inscription">
+                    <strong>S'inscrire</strong>
+                </a>
+            }
+
+            <a class="marche-panier" asp-controller="Panier" asp-action="Index"
+               aria-label="Mon panier, @articlesPanier article(s)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 7h15l-1.5 9h-12z"/><path d="M6 7 5 3H2"/><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/></svg>
+                @if (articlesPanier > 0)
+                {
+                    <span class="marche-panier-compteur">@articlesPanier</span>
+                }
+                <span class="marche-panier-texte">Panier</span>
+            </a>
+        </div>
+    </header>
+
+    <div class="app @(estAdmin ? "app-admin" : "app-boutique")">
+        @if (estAdmin)
+        {
+            <aside class="barre-laterale">
+                <p class="barre-laterale-titre">Administration</p>
+                <nav class="navigation" aria-label="Navigation administration">
+                    <a class="@ClasseNav("Dashboard")" asp-controller="Dashboard" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                        <span>Tableau de bord</span>
+                    </a>
+                    <a class="@ClasseNav("Produits")" asp-controller="Produits" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
+                        <span>Produits</span>
+                    </a>
+                    <a class="@ClasseNav("Categories")" asp-controller="Categories" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.6 13.4 12 22 2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"/><circle cx="7" cy="7" r="1.4"/></svg>
+                        <span>Catégories</span>
+                    </a>
+                    <a class="@ClasseNav("Fournisseurs")" asp-controller="Fournisseurs" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h13v9H1z"/><path d="M14 11h4l3 3v3h-7z"/><circle cx="6" cy="19" r="2"/><circle cx="17" cy="19" r="2"/></svg>
+                        <span>Fournisseurs</span>
+                    </a>
+                    <a class="@ClasseNav("Mouvements")" asp-controller="Mouvements" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3l4 4-4 4"/><path d="M21 7H8"/><path d="M7 21l-4-4 4-4"/><path d="M3 17h13"/></svg>
+                        <span>Mouvements</span>
+                    </a>
+                    <a class="@ClasseNav("Utilisateurs")" asp-controller="Utilisateurs" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8"/><path d="M17.5 15.3c2 .6 3.5 2.2 4 4.7"/></svg>
+                        <span>Utilisateurs</span>
+                    </a>
+                    <a class="@ClasseNav("Catalogue")" asp-controller="Catalogue" asp-action="Index">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16l-1.5 9h-13z"/><path d="M4 5 3 3H1"/><circle cx="9" cy="20" r="1.6"/><circle cx="17" cy="20" r="1.6"/></svg>
+                        <span>Voir la boutique</span>
+                    </a>
+                </nav>
+
+                <div class="barre-laterale-pied">
+                    <p>Vous contrôlez l'application : produits, stock, utilisateurs.</p>
+                </div>
+            </aside>
+        }
+
+        <div class="contenu">
+            @if (estAdmin)
+            {
+                <header class="en-tete">
+                    <div>
+                        <p class="en-tete-surtitle">Administration Stocko</p>
+                        <p class="en-tete-titre">@ViewData["Title"]</p>
+                    </div>
+                    <a class="bouton bouton-primaire bouton-petit" asp-controller="Mouvements" asp-action="Create">+ Mouvement</a>
+                </header>
+            }
+
+            <main class="page">
+                @if (TempData["Succes"] != null)
+                {
+                    <div class="alerte alerte-succes" role="status">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                        <span>@TempData["Succes"]</span>
+                    </div>
+                }
+                @if (TempData["Erreur"] != null)
+                {
+                    <div class="alerte alerte-erreur" role="alert">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><path d="M12 16.5v.5"/></svg>
+                        <span>@TempData["Erreur"]</span>
+                    </div>
+                }
+
+                @RenderBody()
+            </main>
+
+            <footer class="pied-page">
+                <p>Stocko — la boutique du stock. Prix en dirhams (MAD), stock vérifié à chaque achat.</p>
+            </footer>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,71 @@
+@model Produit
+@{
+    ViewData["Title"] = Model.Nom;
+    bool connecte = User.Identity?.IsAuthenticated == true;
+    var categories = ViewBag.CategoriesListe as List<Categorie> ?? new List<Categorie>();
+}
+
+<nav class="barre-categories" aria-label="Catégories">
+    <a class="lien-categorie" asp-action="Index">Toutes les catégories</a>
+    @foreach (var categorie in categories)
+    {
+        <a class="lien-categorie @(categorie.Id == Model.CategorieId ? "actif" : "")"
+           asp-action="Index" asp-route-categorieId="@categorie.Id">@categorie.Nom</a>
+    }
+</nav>
+
+<section class="carte fiche-produit">
+    <div class="produit-photo produit-photo-grande">
+        <img src="@Model.ImageAffichee" alt="@Model.Nom" />
+    </div>
+
+    <div class="fiche-infos">
+        <p class="produit-categorie">@Model.CategorieNom</p>
+        <h1>@Model.Nom</h1>
+        <p class="texte-discret">Fourni par @Model.FournisseurNom</p>
+        <p class="produit-prix produit-prix-grand">@Model.Prix.ToString("N2") <small>MAD</small></p>
+
+        @if (Model.Quantite == 0)
+        {
+            <span class="badge badge-rupture">Rupture de stock</span>
+        }
+        else if (Model.Quantite <= 5)
+        {
+            <span class="badge badge-faible">Plus que @Model.Quantite en stock — dépêchez-vous</span>
+        }
+        else
+        {
+            <span class="badge badge-en-stock">En stock (@Model.Quantite disponibles)</span>
+        }
+
+        @if (Model.Quantite > 0)
+        {
+            @if (connecte)
+            {
+                <form class="ajout-panier" method="post"
+                      asp-controller="Panier" asp-action="Ajouter">
+                    <input type="hidden" name="produitId" value="@Model.Id" />
+                    <div class="champ">
+                        <label for="quantite">Quantité</label>
+                        <input id="quantite" name="quantite" type="number"
+                               value="1" min="1" max="@Model.Quantite" />
+                    </div>
+                    <button class="bouton bouton-achat bouton-achat-grand" type="submit">
+                        Ajouter au panier
+                    </button>
+                </form>
+            }
+            else
+            {
+                <a class="bouton bouton-achat bouton-achat-grand"
+                   asp-controller="Compte" asp-action="Connexion">
+                    Se connecter pour acheter
+                </a>
+            }
+        }
+
+        <p>
+            <a class="lien-fort" asp-action="Index">← Retour au catalogue</a>
+        </p>
+    </div>
+</section>

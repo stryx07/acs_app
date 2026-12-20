@@ -1,0 +1,26 @@
+@model Categorie
+@{
+    ViewData["Title"] = "Nouvelle catégorie";
+}
+
+<section class="page-entete">
+    <div>
+        <h1>Nouvelle catégorie</h1>
+        <p class="page-sous-titre">Donnez un nom clair à cette famille de produits.</p>
+    </div>
+</section>
+
+<section class="carte carte-formulaire">
+    <form method="post" asp-action="Create" novalidate>
+        <div class="resume-validation" asp-validation-summary="ModelOnly"></div>
+        <div class="champ">
+            <label asp-for="Nom">Nom de la catégorie</label>
+            <input asp-for="Nom" placeholder="Ex. Informatique" autocomplete="off" />
+            <span class="erreur-champ" asp-validation-for="Nom"></span>
+        </div>
+        <div class="formulaire-actions">
+            <button class="bouton bouton-primaire" type="submit">Créer la catégorie</button>
+            <a class="bouton bouton-secondaire" asp-action="Index">Annuler</a>
+        </div>
+    </form>
+</section>

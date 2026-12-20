@@ -1,0 +1,137 @@
+@model IEnumerable<Produit>
+@{
+    ViewData["Title"] = "Produits";
+    var statut = ViewBag.Statut as string ?? "actifs";
+    var tri = ViewBag.Tri as string ?? "nom";
+}
+
+<section class="page-entete">
+    <div>
+        <h1>Produits</h1>
+        <p class="page-sous-titre">Recherchez, filtrez et gérez votre catalogue.</p>
+    </div>
+    <div class="page-actions">
+        <a class="bouton bouton-primaire" asp-action="Create">+ Nouveau produit</a>
+    </div>
+</section>
+
+<section class="carte carte-filtres">
+    <form class="filtres" method="get" asp-action="Index">
+        <div class="champ champ-recherche">
+            <label for="recherche">Recherche</label>
+            <input id="recherche" name="recherche" type="search" value="@ViewBag.Recherche" placeholder="Nom du produit…" />
+        </div>
+        <div class="champ">
+            <label for="categorieId">Catégorie</label>
+            <select id="categorieId" name="categorieId" asp-items="@ViewBag.Categories">
+                <option value="">Toutes les catégories</option>
+            </select>
+        </div>
+        <div class="champ">
+            <label for="statut">Statut</label>
+            <select id="statut" name="statut">
+                <option value="actifs" selected="@(statut == "actifs")">Actifs</option>
+                <option value="archives" selected="@(statut == "archives")">Archivés</option>
+                <option value="tous" selected="@(statut == "tous")">Tous</option>
+            </select>
+        </div>
+        <div class="champ">
+            <label for="tri">Trier par</label>
+            <select id="tri" name="tri">
+                <option value="nom" selected="@(tri == "nom")">Nom</option>
+                <option value="prix" selected="@(tri == "prix")">Prix</option>
+                <option value="quantite" selected="@(tri == "quantite")">Quantité</option>
+                <option value="valeur" selected="@(tri == "valeur")">Valeur du stock</option>
+            </select>
+        </div>
+        <div class="filtres-actions">
+            <button class="bouton bouton-primaire" type="submit">Filtrer</button>
+            <a class="bouton bouton-secondaire" asp-action="Index">Réinitialiser</a>
+        </div>
+    </form>
+</section>
+
+<section class="carte">
+    @if (!Model.Any())
+    {
+        <div class="etat-vide">
+            <p><strong>Aucun produit trouvé.</strong></p>
+            <p>Essayez d'autres filtres, ou ajoutez un premier produit au catalogue.</p>
+            <a class="bouton bouton-primaire bouton-petit" asp-action="Create">+ Nouveau produit</a>
+        </div>
+    }
+    else
+    {
+        <div class="tableau-conteneur">
+            <table class="tableau">
+                <thead>
+                    <tr>
+                        <th scope="col">Produit</th>
+                        <th scope="col">Catégorie</th>
+                        <th scope="col">Fournisseur</th>
+                        <th scope="col" class="aligne-droite">Prix</th>
+                        <th scope="col" class="aligne-droite">Quantité</th>
+                        <th scope="col" class="aligne-droite">Valeur</th>
+                        <th scope="col">Statut</th>
+                        <th scope="col" class="aligne-droite">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var produit in Model)
+                    {
+                        <tr class="@(produit.Actif ? "" : "ligne-archivee")">
+                            <td>
+                                <span class="ligne-produit">
+                                    <img class="produit-vignette" src="@produit.ImageAffichee" alt="@produit.Nom" loading="lazy" />
+                                    <a class="lien-fort" asp-action="Details" asp-route-id="@produit.Id">@produit.Nom</a>
+                                </span>
+                            </td>
+                            <td>@produit.CategorieNom</td>
+                            <td>@produit.FournisseurNom</td>
+                            <td class="aligne-droite nombre">@produit.Prix.ToString("N2") MAD</td>
+                            <td class="aligne-droite nombre">@produit.Quantite</td>
+                            <td class="aligne-droite nombre">@((produit.Prix * produit.Quantite).ToString("N2")) MAD</td>
+                            <td>
+                                @if (!produit.Actif)
+                                {
+                                    <span class="badge badge-archive">Archivé</span>
+                                }
+                                else if (produit.Quantite == 0)
+                                {
+                                    <span class="badge badge-rupture">Rupture</span>
+                                }
+                                else if (produit.Quantite <= 5)
+                                {
+                                    <span class="badge badge-faible">Stock faible</span>
+                                }
+                                else
+                                {
+                                    <span class="badge badge-en-stock">En stock</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="actions-ligne">
+                                    <a class="bouton bouton-secondaire bouton-petit" asp-action="Details" asp-route-id="@produit.Id">Détails</a>
+                                    <a class="bouton bouton-secondaire bouton-petit" asp-action="Edit" asp-route-id="@produit.Id">Modifier</a>
+                                    @if (produit.Actif)
+                                    {
+                                        <form method="post" asp-action="Archiver" asp-route-id="@produit.Id" onsubmit="return confirm('Archiver ce produit ? Il ne pourra plus recevoir de mouvements.');">
+                                            <button class="bouton bouton-danger-discret bouton-petit" type="submit">Archiver</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form method="post" asp-action="Restaurer" asp-route-id="@produit.Id" onsubmit="return confirm('Restaurer ce produit dans le catalogue actif ?');">
+                                            <button class="bouton bouton-secondaire bouton-petit" type="submit">Restaurer</button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+        <p class="tableau-pied">@Model.Count() produit(s) affiché(s).</p>
+    }
+</section>

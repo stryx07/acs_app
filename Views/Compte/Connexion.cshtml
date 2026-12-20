@@ -1,0 +1,36 @@
+@model ConnexionViewModel
+@{
+    ViewData["Title"] = "Connexion";
+}
+
+<section class="carte carte-auth">
+    <h1>Connexion</h1>
+    <p class="page-sous-titre">Connectez-vous pour acheter ou administrer Stocko.</p>
+
+    <form method="post" asp-action="Connexion" asp-route-returnUrl="@ViewBag.ReturnUrl">
+        <div asp-validation-summary="ModelOnly" class="resume-validation"></div>
+
+        <div class="champ">
+            <label asp-for="Email"></label>
+            <input asp-for="Email" autocomplete="email" placeholder="vous@exemple.ma" />
+            <span asp-validation-for="Email" class="erreur-champ"></span>
+        </div>
+
+        <div class="champ">
+            <label asp-for="MotDePasse"></label>
+            <input asp-for="MotDePasse" autocomplete="current-password" />
+            <span asp-validation-for="MotDePasse" class="erreur-champ"></span>
+        </div>
+
+        <div class="formulaire-actions">
+            <button class="bouton bouton-primaire" type="submit">Se connecter</button>
+        </div>
+    </form>
+
+    <p class="texte-discret">
+        Pas encore de compte ?
+        <a class="lien-fort" asp-action="Inscription">Créer un compte</a>
+        — ou
+        <a class="lien-fort" asp-controller="Catalogue" asp-action="Index">voir le catalogue</a>.
+    </p>
+</section>

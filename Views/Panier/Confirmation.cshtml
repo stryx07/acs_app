@@ -1,0 +1,54 @@
+@model List<LignePanier>
+@{
+    ViewData["Title"] = "Achat confirmé";
+    decimal total = Model.Sum(l => l.Total);
+}
+
+<section class="carte">
+    <div class="etat-vide etat-vide-succes">
+        <p><strong>Merci ! Votre achat est confirmé.</strong></p>
+        <p>Le stock a été mis à jour et la sortie est enregistrée
+           dans l'historique des mouvements.</p>
+    </div>
+
+    <div class="tableau-conteneur">
+        <table class="tableau">
+            <thead>
+                <tr>
+                    <th>Produit</th>
+                    <th class="aligne-droite">Prix unitaire</th>
+                    <th class="aligne-droite">Quantité</th>
+                    <th class="aligne-droite">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var ligne in Model)
+                {
+                    <tr>
+                        <td>
+                                <span class="ligne-produit">
+                                    <img class="produit-vignette" src="@ligne.ImageAffichee" alt="@ligne.Nom" />
+                                    <strong>@ligne.Nom</strong>
+                                </span>
+                            </td>
+                        <td class="aligne-droite nombre">@ligne.Prix.ToString("N2") MAD</td>
+                        <td class="aligne-droite nombre">@ligne.Quantite</td>
+                        <td class="aligne-droite nombre"><strong>@ligne.Total.ToString("N2") MAD</strong></td>
+                    </tr>
+                }
+            </tbody>
+            <tfoot>
+                <tr class="tableau-pied">
+                    <td colspan="3"><strong>Total payé</strong></td>
+                    <td class="aligne-droite nombre"><strong>@total.ToString("N2") MAD</strong></td>
+                </tr>
+            </tfoot>
+        </table>
+    </div>
+
+    <div class="formulaire-actions">
+        <a class="bouton bouton-primaire" asp-controller="Catalogue" asp-action="Index">
+            Retour au catalogue
+        </a>
+    </div>
+</section>

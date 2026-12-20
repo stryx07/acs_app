@@ -1,0 +1,49 @@
+@model MouvementStock
+@{
+    ViewData["Title"] = "Nouveau mouvement";
+}
+
+<section class="page-entete">
+    <div>
+        <h1>Nouveau mouvement</h1>
+        <p class="page-sous-titre">Une entrée augmente le stock, une sortie le diminue. La date est enregistrée automatiquement.</p>
+    </div>
+</section>
+
+<section class="carte carte-formulaire">
+    <form method="post" asp-action="Create" novalidate>
+        <div class="resume-validation" asp-validation-summary="ModelOnly"></div>
+
+        <div class="champ">
+            <label asp-for="ProduitId">Produit</label>
+            <select asp-for="ProduitId" asp-items="@ViewBag.Produits">
+                <option value="">— Choisir un produit —</option>
+            </select>
+            <span class="erreur-champ" asp-validation-for="ProduitId"></span>
+            <span class="aide-champ">Seuls les produits actifs peuvent recevoir un mouvement.</span>
+        </div>
+
+        <div class="grille-champs">
+            <div class="champ">
+                <label asp-for="Type">Type de mouvement</label>
+                <select asp-for="Type">
+                    <option value="">— Choisir un type —</option>
+                    <option value="Entree">Entrée (réception)</option>
+                    <option value="Sortie">Sortie (vente ou retrait)</option>
+                </select>
+                <span class="erreur-champ" asp-validation-for="Type"></span>
+            </div>
+            <div class="champ">
+                <label asp-for="Quantite">Quantité</label>
+                <input asp-for="Quantite" type="number" step="1" min="1" inputmode="numeric" />
+                <span class="erreur-champ" asp-validation-for="Quantite"></span>
+                <span class="aide-champ">Une sortie ne peut pas dépasser le stock disponible.</span>
+            </div>
+        </div>
+
+        <div class="formulaire-actions">
+            <button class="bouton bouton-primaire" type="submit">Enregistrer le mouvement</button>
+            <a class="bouton bouton-secondaire" asp-action="Index">Annuler</a>
+        </div>
+    </form>
+</section>

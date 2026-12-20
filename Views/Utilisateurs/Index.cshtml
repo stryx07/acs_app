@@ -1,0 +1,87 @@
+@model IEnumerable<Utilisateur>
+@{
+    ViewData["Title"] = "Utilisateurs";
+    int monId = ViewBag.MonId as int? ?? 0;
+}
+
+<section class="page-entete">
+    <div>
+        <h1>Utilisateurs</h1>
+        <p class="page-sous-titre">
+            Admin : contrôle complet. User : catalogue et achats.
+        </p>
+    </div>
+</section>
+
+<section class="carte">
+    <div class="tableau-conteneur">
+        <table class="tableau">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>E-mail</th>
+                    <th>Rôle</th>
+                    <th>Créé le</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var utilisateur in Model)
+                {
+                    <tr>
+                        <td>
+                            <strong>@utilisateur.Nom</strong>
+                            @if (utilisateur.Id == monId)
+                            {
+                                <span class="texte-discret">(vous)</span>
+                            }
+                        </td>
+                        <td>@utilisateur.Email</td>
+                        <td>
+                            @if (utilisateur.Role == "Admin")
+                            {
+                                <span class="badge badge-admin">Admin</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-user">User</span>
+                            }
+                        </td>
+                        <td class="nombre">@utilisateur.DateCreation.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            @if (utilisateur.Id != monId)
+                            {
+                                <div class="actions-ligne">
+                                    <form method="post" asp-action="ChangerRole">
+                                        <input type="hidden" name="id" value="@utilisateur.Id" />
+                                        <input type="hidden" name="role"
+                                               value="@(utilisateur.Role == "Admin" ? "User" : "Admin")" />
+                                        <button class="bouton bouton-secondaire bouton-petit" type="submit">
+                                            @(utilisateur.Role == "Admin"
+                                                ? "Passer en User"
+                                                : "Passer en Admin")
+                                        </button>
+                                    </form>
+                                    <form method="post" asp-action="Supprimer"
+                                          onsubmit="return confirm('Supprimer cet utilisateur ?');">
+                                        <input type="hidden" name="id" value="@utilisateur.Id" />
+                                        <button class="bouton bouton-danger-discret bouton-petit" type="submit">
+                                            Supprimer
+                                        </button>
+                                    </form>
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="texte-discret">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <p class="texte-discret">
+        Un changement de rôle prend effet à la prochaine connexion de l'utilisateur.
+    </p>
+</section>

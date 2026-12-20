@@ -1,0 +1,23 @@
+@model Fournisseur
+@{
+    ViewData["Title"] = "Supprimer le fournisseur";
+}
+
+<section class="page-entete">
+    <div>
+        <h1>Supprimer le fournisseur</h1>
+        <p class="page-sous-titre">Cette action est définitive.</p>
+    </div>
+</section>
+
+<section class="carte carte-formulaire carte-danger">
+    <p>Confirmez-vous la suppression du fournisseur <strong>@Model.Nom</strong> ?</p>
+    <p class="texte-discret">Si des produits sont encore rattachés à ce fournisseur, la suppression sera refusée : réassignez-les d'abord à un autre fournisseur.</p>
+    <form method="post" asp-action="Delete" asp-route-id="@Model.Id">
+        <input type="hidden" asp-for="Id" />
+        <div class="formulaire-actions">
+            <button class="bouton bouton-danger" type="submit">Oui, supprimer</button>
+            <a class="bouton bouton-secondaire" asp-action="Index">Annuler</a>
+        </div>
+    </form>
+</section>

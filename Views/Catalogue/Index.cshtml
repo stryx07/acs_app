@@ -1,0 +1,127 @@
+@model IEnumerable<Produit>
+@{
+    ViewData["Title"] = "Catalogue";
+    bool connecte = User.Identity?.IsAuthenticated == true;
+    var categories = ViewBag.CategoriesListe as List<Categorie> ?? new List<Categorie>();
+    int? categorieActive = ViewBag.CategorieId as int?;
+    string tri = ViewBag.Tri as string ?? "nom";
+}
+
+@* Barre secondaire de catégories, type marketplace. *@
+<nav class="barre-categories" aria-label="Catégories">
+    <a class="lien-categorie @(categorieActive == null ? "actif" : "")"
+       asp-action="Index">Toutes les catégories</a>
+    @foreach (var categorie in categories)
+    {
+        <a class="lien-categorie @(categorieActive == categorie.Id ? "actif" : "")"
+           asp-action="Index" asp-route-categorieId="@categorie.Id">@categorie.Nom</a>
+    }
+</nav>
+
+<section class="hero-boutique">
+    <div>
+        <p class="hero-surtitle">Stocko — la boutique du stock</p>
+        <h1>Des produits en stock, des prix en dirhams, zéro surprise.</h1>
+        <p>Le stock affiché est le stock réel : chaque achat le met à jour
+           immédiatement, en toute sécurité.</p>
+    </div>
+    <div class="hero-badge" aria-hidden="true">
+        <span>@Model.Count()</span>
+        <small>produit(s) affiché(s)</small>
+    </div>
+</section>
+
+<section class="carte carte-filtres">
+    <form class="filtres" method="get" asp-action="Index">
+        <div class="champ champ-recherche">
+            <label for="recherche">Recherche</label>
+            <input id="recherche" name="recherche" type="search" value="@ViewBag.Recherche" placeholder="Nom du produit…" />
+        </div>
+        <div class="champ">
+            <label for="categorieId">Catégorie</label>
+            <select id="categorieId" name="categorieId" asp-items="@ViewBag.Categories">
+                <option value="">Toutes les catégories</option>
+            </select>
+        </div>
+        <div class="champ">
+            <label for="tri">Trier par</label>
+            <select id="tri" name="tri">
+                <option value="nom" selected="@(tri == "nom")">Nom</option>
+                <option value="prix-asc" selected="@(tri == "prix-asc")">Prix croissant</option>
+                <option value="prix-desc" selected="@(tri == "prix-desc")">Prix décroissant</option>
+            </select>
+        </div>
+        <div class="filtres-actions">
+            <button class="bouton bouton-primaire" type="submit">Filtrer</button>
+            <a class="bouton bouton-secondaire" asp-action="Index">Réinitialiser</a>
+        </div>
+    </form>
+</section>
+
+@if (!Model.Any())
+{
+    <section class="carte">
+        <div class="etat-vide">
+            <p><strong>Aucun produit trouvé.</strong></p>
+            <p>Essayez une autre recherche ou une autre catégorie.</p>
+        </div>
+    </section>
+}
+else
+{
+    <section class="grille-produits">
+        @foreach (var produit in Model)
+        {
+            <article class="carte-produit">
+                <a class="produit-photo"
+                   asp-action="Details" asp-route-id="@produit.Id"
+                   aria-label="Voir @produit.Nom">
+                    <img src="@produit.ImageAffichee" alt="@produit.Nom" loading="lazy" />
+                </a>
+
+                <p class="produit-categorie">@produit.CategorieNom</p>
+                <h2>
+                    <a asp-action="Details" asp-route-id="@produit.Id">@produit.Nom</a>
+                </h2>
+                <p class="produit-prix">@produit.Prix.ToString("N2") <small>MAD</small></p>
+
+                @if (produit.Quantite == 0)
+                {
+                    <span class="badge badge-rupture">Rupture de stock</span>
+                }
+                else if (produit.Quantite <= 5)
+                {
+                    <span class="badge badge-faible">Plus que @produit.Quantite en stock</span>
+                }
+                else
+                {
+                    <span class="badge badge-en-stock">En stock</span>
+                }
+
+                @if (produit.Quantite > 0)
+                {
+                    @if (connecte)
+                    {
+                        <form class="ajout-panier" method="post"
+                              asp-controller="Panier" asp-action="Ajouter">
+                            <input type="hidden" name="produitId" value="@produit.Id" />
+                            <label class="sr-only" for="qte-@produit.Id">Quantité</label>
+                            <input id="qte-@produit.Id" name="quantite" type="number"
+                                   value="1" min="1" max="@produit.Quantite" />
+                            <button class="bouton bouton-achat" type="submit">
+                                Ajouter au panier
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <a class="bouton bouton-achat"
+                           asp-controller="Compte" asp-action="Connexion">
+                            Se connecter pour acheter
+                        </a>
+                    }
+                }
+            </article>
+        }
+    </section>
+}

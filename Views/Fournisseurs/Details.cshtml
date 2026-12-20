@@ -1,0 +1,35 @@
+@model Fournisseur
+@{
+    ViewData["Title"] = "Détails du fournisseur";
+}
+
+<section class="page-entete">
+    <div>
+        <h1>@Model.Nom</h1>
+        <p class="page-sous-titre">Fournisseur</p>
+    </div>
+    <div class="page-actions">
+        <a class="bouton bouton-primaire" asp-action="Edit" asp-route-id="@Model.Id">Modifier</a>
+    </div>
+</section>
+
+<section class="carte carte-formulaire">
+    <dl class="details-grille">
+        <div class="detail">
+            <dt>Nom</dt>
+            <dd>@Model.Nom</dd>
+        </div>
+        <div class="detail">
+            <dt>Téléphone</dt>
+            <dd>@Model.Telephone</dd>
+        </div>
+        <div class="detail">
+            <dt>E-mail</dt>
+            <dd>@Model.Email</dd>
+        </div>
+    </dl>
+    <div class="formulaire-actions">
+        <a class="bouton bouton-secondaire" asp-action="Index">← Retour à la liste</a>
+        <a class="bouton bouton-danger-discret" asp-action="Delete" asp-route-id="@Model.Id">Supprimer</a>
+    </div>
+</section>
